@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b19">
+  <title>Присоединиться / Dołącz do gry</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="./game.js"></script>
+</head>
+<body data-mode="player">
+<div class="app">
+<header><a class="brand" href="./index.html">НОВОГОДНЯЯ ИГРОТЕКА / NOWOROCZNA STREFA GIER</a><div class="topright">6 ИГРОКОВ / 6 GRACZY</div></header>
+<main id="joinScreen" data-screen class="join-screen">
+  <div class="eyebrow">ТВОЙ ТЕЛЕФОН — ТВОЙ ГОЛОС / TWÓJ TELEFON — TWÓJ GŁOS</div>
+  <h1>ПРИСОЕДИНЯЙСЯ<span>DOŁĄCZ DO GRY</span></h1>
+  <form class="panel join-form" id="joinForm">
+    <label for="joinCode">Код комнаты / Kod pokoju</label>
+    <input id="joinCode" name="room" maxlength="6" placeholder="A7K2Q9" autocomplete="off" autocapitalize="characters" spellcheck="false" required pattern="[A-Za-z0-9]{6}">
+    <label for="joinName">Выбери своё имя / Wybierz swoje imię</label>
+    <select id="joinName" name="player" required>
+      <option value="">Выбери себя / Wybierz siebie</option>
+      <option>Даша / Dasha</option><option>Лёша / Lesha</option><option>Дарина / Darina</option><option>Лариса / Larisa</option><option>Толик / Tolik</option><option>Павел / Paweł</option>
+    </select>
+    <div class="actions"><button type="submit" id="joinBtn">Подключиться / Dołącz</button><a class="back-link" href="./index.html">Назад / Wróć</a></div>
+    <div id="joinStatus" class="status" role="status"></div>
+  </form>
+</main>
+
+<main data-screen id="playerWait" class="hidden">
+ <div class="reaction">🪩</div><h1>ТЫ В ИГРЕ!<span>JESTEŚ W GRZE!</span></h1><p class="sub" id="waitText">Ждём, пока ведущий начнёт игру. / Czekamy, aż prowadzący rozpocznie grę.</p><div class="status good">Подключение активно / Połączenie aktywne</div>
+</main>
+
+<main data-screen id="playerGame" class="hidden">
+ <div class="eyebrow" id="playerProgress">ВОПРОС 1 ИЗ 30 / PYTANIE 1 Z 30</div><div class="question" id="playerQuestion"></div><p class="sub">Выбери одного человека. Голос можно изменить, пока результаты не открыты. / Wybierz jedną osobę. Możesz zmienić głos, zanim wyniki zostaną pokazane.</p><div class="votes" id="voteButtons"></div><div id="playerVoteStatus" class="status">Выбери, за кого голосуешь / Wybierz, na kogo głosujesz</div>
+</main>
+
+<main data-screen id="playerReveal" class="hidden">
+ <div class="eyebrow">ГОЛОСА ОТКРЫТЫ / GŁOSY ODKRYTE</div><div class="reaction" id="playerRevealEmoji">😂</div><h1 id="playerRevealTitle">ВОТ ЭТО ПОВОРОТ!<span>ALE ZWROT AKCJI!</span></h1><div class="resultlist" id="playerResults"></div><p class="sub">Ждём следующий вопрос на общем экране. / Czekamy na kolejne pytanie na wspólnym ekranie.</p>
+</main>
+<footer>Играйте дружно. Или хотя бы голосуйте честно. / Grajcie zgodnie. A przynajmniej głosujcie szczerze.</footer>
+</div>
+</body>
+</html>

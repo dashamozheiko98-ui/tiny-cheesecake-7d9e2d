@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b19">
+  <title>Экран ведущего / Ekran prowadzącego</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="./vendor/qrcode.js"></script>
+  <script defer src="./game.js"></script>
+</head>
+<body data-mode="host">
+<div class="app">
+<header><a class="brand" href="./index.html">НОВОГОДНЯЯ ИГРОТЕКА / NOWOROCZNA STREFA GIER</a><div class="topright">6 ИГРОКОВ / 6 GRACZY</div></header>
+<main id="hostConnect" data-screen>
+  <div class="eyebrow">ЭКРАН ВЕДУЩЕГО / EKRAN PROWADZĄCEGO</div>
+  <h1>НОВАЯ ИГРА<span>NOWA GRA</span></h1>
+  <p id="hostConnectStatus" class="sub" role="status">Создаём комнату… / Tworzymy pokój…</p>
+  <div class="actions">
+    <button id="hostRetry" class="hidden">Попробовать снова / Spróbuj ponownie</button>
+    <a class="back-link" href="./index.html">На главную / Strona główna</a>
+  </div>
+</main>
+
+<main id="hostLobby" data-screen class="hidden">
+  <div class="eyebrow">КОМНАТА СОЗДАНА / POKÓJ UTWORZONY</div>
+  <h1>ПОДКЛЮЧАЙТЕСЬ!<span>DOŁĄCZAJCIE!</span></h1>
+  <div class="join-share panel">
+    <div class="join-share-details">
+      <p class="join-label">Код комнаты / Kod pokoju</p>
+      <div class="code" id="roomCode">------</div>
+      <p class="small">Сканируйте QR-код или откройте ссылку и введите код. / Zeskanuj QR-kod lub otwórz link i wpisz kod.</p>
+      <a id="roomJoinLink" class="invite-link" href="./join.html" target="_blank" rel="noopener">Страница игроков / Strona graczy</a>
+      <button class="secondary copy-link" id="copyJoinLink">Копировать ссылку / Kopiuj link</button>
+      <span id="copyStatus" class="status" role="status"></span>
+    </div>
+    <div class="qr-wrap">
+      <img id="roomQr" alt="QR-код для входа в комнату / Kod QR do dołączenia do pokoju" width="216" height="216" class="hidden">
+      <p id="qrStatus" class="small hidden" role="status"></p>
+    </div>
+  </div>
+  <div class="panel lobby-panel">
+    <div class="lobby-heading">ИГРОКИ В КОМНАТЕ / GRACZE W POKOJU <span id="playerCount">0/6</span></div>
+    <div class="playergrid" id="lobbyPlayers"></div>
+    <div id="lobbyStatus" class="status" role="status">Ожидаем подключения… / Czekamy na dołączenie…</div>
+    <div class="actions"><button id="startGame" disabled>Начать игру / Rozpocznij grę</button><button class="secondary" id="cancelHost">Назад / Wróć</button></div>
+  </div>
+</main>
+
+<main data-screen id="hostGame" class="hidden">
+ <div class="qcard"><div class="qnum" id="hostQnum">ВОПРОС 1 ИЗ 30 / PYTANIE 1 Z 30</div><div class="question" id="hostQuestion"></div><div class="reaction" id="hostReaction">🤔</div><div class="memeline" id="hostMeme">Ну-ка, признавайтесь! / No przyznajcie się!</div><div class="status" id="hostVoteStatus">Проголосовало: 0 из 6 / Głosowało: 0 z 6</div><div class="actions"><button id="hostRevealBtn" class="secondary">Показать голоса / Pokaż głosy</button><button id="hostNext" class="hidden">Следующий вопрос / Następne pytanie</button></div></div>
+</main>
+
+<main data-screen id="hostReveal" class="hidden">
+ <div class="eyebrow">ГОЛОСА ОТКРЫТЫ / GŁOSY ODKRYTE</div><div class="reaction" id="revealEmoji">😂</div><h1>ВОТ ЭТО ПОВОРОТ!<span>ALE ZWROT AKCJI!</span></h1><div class="memeline" id="revealMeme">Семья всё видит! / Rodzina wszystko widzi!</div><div class="resultlist" id="hostResults"></div><div class="actions"><button id="revealNext">Следующий вопрос / Następne pytanie</button></div>
+</main>
+
+<main data-screen id="awardsScreen" class="hidden">
+ <div class="eyebrow">ЦЕРЕМОНИЯ НАГРАЖДЕНИЯ / CEREMONIA NAGRÓD</div><h1>ЗВЁЗДЫ ВЕЧЕРА<span>GWIAZDY WIECZORU</span></h1><p class="sub">Шесть человек. Шесть титулов. И ни одного невиновного. / Sześć osób. Sześć tytułów. I ani jednej niewinnej osoby.</p><div class="awards" id="awards"></div><div class="actions"><button id="playAgain">Сыграть ещё раз / Zagraj ponownie</button></div>
+</main>
+<footer>Играйте дружно. Или хотя бы голосуйте честно. / Grajcie zgodnie. A przynajmniej głosujcie szczerze.</footer>
+</div>
+</body>
+</html>
