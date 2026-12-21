@@ -56,13 +56,6 @@ footer{padding:15px 20px;text-align:center;color:#818aa9;font-size:11px;border-t
  <div class="eyebrow">СЕМЕЙНАЯ БИТВА / RODZINNA BITWA</div>
  <h1>КТО СКОРЕЕ ВСЕГО?<span>KTO PRĘDZEJ?</span></h1>
  <p class="sub">30 вопросов, шесть телефонов, один общий экран и много поводов сказать: «Это точно ты!» / 30 pytań, sześć telefonów, jeden wspólny ekran i mnóstwo powodów, by powiedzieć: „To na pewno ty!”</p>
- <div class="panel">
-  <div class="eyebrow">ОДИН РАЗ НАСТРОЙТЕ СВЯЗЬ / SKONFIGURUJ POŁĄCZENIE</div>
-  <div class="grid2"><div><label>Адрес проекта Supabase / Adres projektu Supabase</label><input id="sburl" placeholder="https://....supabase.co"></div><div><label>Публичный ключ / Klucz publiczny</label><input id="sbkey" placeholder="sb_publishable_... или anon key"></div></div>
-  <div class="small">Эти два значения нужно взять в настройках вашего проекта Supabase и ввести на телевизоре и на каждом телефоне. Они не являются паролем администратора. / Te dwie wartości znajdziesz w ustawieniach projektu Supabase. Wpisz je na telewizorze i każdym telefonie. To nie jest hasło administratora.</div>
-  <div class="actions"><button id="saveConfig">Сохранить настройки / Zapisz ustawienia</button><button class="secondary" id="help">Как настроить? / Jak skonfigurować?</button></div>
-  <div id="configStatus" class="status"></div>
- </div>
  <div class="modegrid">
   <div class="mode" id="hostMode"><strong>📺 Экран ведущего / Ekran prowadzącego</strong><span>Создать комнату и показывать игру на телевизоре / Utwórz pokój i wyświetlaj grę na telewizorze</span></div>
   <div class="mode" id="playerMode"><strong>📱 Играть с телефона / Graj na telefonie</strong><span>Подключиться к комнате и голосовать / Dołącz do pokoju i głosuj</span></div>
@@ -157,13 +150,12 @@ const MEMES=[
 ["👀","Мы запомним этот выбор. / Zapamiętamy ten wybór."],
 ["💀","Это уже семейная история. / To już rodzinna historia."]
 ];
-let cfg=null, client=null, channel=null, role=null, room="", myId=localStorage.getItem("partyPlayerId")||crypto.randomUUID(), myName="", hostState=null, myVote=null, currentView="setup";
+const SUPABASE_CONFIG=Object.freeze({url:"https://omxzmlawvyjvmvwziiph.supabase.co",key:"sb_publishable_l6Qs2LtXWVR8T3Z57vfBqg_AYK_fZD0"});
+let client=null, channel=null, role=null, room="", myId=localStorage.getItem("partyPlayerId")||crypto.randomUUID(), myName="", hostState=null, myVote=null, currentView="setup";
 localStorage.setItem("partyPlayerId",myId);
 const $=id=>document.getElementById(id);
 function view(id){["setup","hostLobby","joinScreen","playerWait","hostGame","playerGame","playerReveal","hostReveal","awardsScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));currentView=id;}
-function configLoad(){const c=JSON.parse(localStorage.getItem("partySupabase")||"null");if(c){$("sburl").value=c.url||"";$("sbkey").value=c.key||""}}
-function saveConfig(){const url=$("sburl").value.trim(),key=$("sbkey").value.trim();if(!url.startsWith("https://")||!key){$("configStatus").textContent="Проверьте адрес и ключ. / Sprawdź adres i klucz.";return false}cfg={url,key};localStorage.setItem("partySupabase",JSON.stringify(cfg));$("configStatus").textContent="Настройки сохранены на этом устройстве. / Ustawienia zapisane na tym urządzeniu.";return true}
-function ensureClient(){if(!cfg){cfg=JSON.parse(localStorage.getItem("partySupabase")||"null")}if(!cfg)throw Error("Сначала введите настройки Supabase. / Najpierw wpisz ustawienia Supabase.");if(!window.supabase)throw Error("Не удалось загрузить библиотеку подключения. Проверьте интернет. / Nie udało się załadować biblioteki. Sprawdź internet.");if(!client)client=window.supabase.createClient(cfg.url,cfg.key,{realtime:{params:{eventsPerSecond:10}}});return client}
+function ensureClient(){if(!window.supabase)throw Error("Не удалось загрузить библиотеку подключения. Проверьте интернет. / Nie udało się załadować biblioteki. Sprawdź internet.");if(!client)client=window.supabase.createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.key,{realtime:{params:{eventsPerSecond:10}}});return client}
 function randomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 function send(event,payload){if(channel)channel.send({type:"broadcast",event,payload})}
 function drawLobby(){const ps=hostState?.players||[];$("playerCount").textContent=ps.length+"/6";$("lobbyPlayers").innerHTML=NAMES.map(n=>{const p=ps.find(x=>x.name===n);return `<div class="pill">${n}<span class="${p?'online':'offline'}">${p?'● В сети':'○ Ждём'}</span></div>`}).join("");$("startGame").disabled=ps.length!==6;$("lobbyStatus").textContent=ps.length===6?"Все на месте! Можно начинать. / Wszyscy są! Można zaczynać.":"Подключилось "+ps.length+" из 6. / Dołączyło "+ps.length+" z 6."}
@@ -179,6 +171,5 @@ async function joinRoom(){try{ensureClient();room=$("joinCode").value.trim().toU
 function onState(s){hostState=s;if(role!=="player")return;if(s.phase==="lobby"){view("playerWait");return}if(s.phase==="question"){if(currentView!=="playerGame"||window._lastQ!==s.q){myVote=null;window._lastQ=s.q;renderPlayerQuestion(s.q)}view("playerGame")}else if(s.phase==="reveal"){renderPlayerReveal(s);view("playerReveal")}else if(s.phase==="done"){ $("playerRevealTitle").innerHTML="ИГРА ОКОНЧЕНА!<span>KONIEC GRY!</span>";$("playerResults").innerHTML="";view("playerReveal")}}
 function renderPlayerQuestion(q){$("playerProgress").textContent="ВОПРОС "+(q+1)+" ИЗ 30 / PYTANIE "+(q+1)+" Z 30";$("playerQuestion").textContent=QUESTIONS[q];$("voteButtons").innerHTML=NAMES.map(n=>`<button class="vote" data-name="${n}">${n}</button>`).join("");document.querySelectorAll(".vote").forEach(b=>b.onclick=()=>{myVote=b.dataset.name;document.querySelectorAll(".vote").forEach(x=>x.classList.toggle("selected",x.dataset.name===myVote));send("vote",{id:myId,name:myName,target:myVote});$("playerVoteStatus").textContent="Голос принят: "+myVote+" / Głos przyjęty: "+myVote})}
 function renderPlayerReveal(s){const meme=MEMES[Math.floor(Math.random()*MEMES.length)];$("playerRevealEmoji").textContent=meme[0];$("playerResults").innerHTML=resultsHTML(s.votes)}
-$("saveConfig").onclick=()=>saveConfig();$("help").onclick=()=>alert("1. Создайте бесплатный проект на supabase.com. / Utwórz bezpłatny projekt na supabase.com.\n2. Откройте Project Settings → API. / Otwórz Project Settings → API.\n3. Скопируйте Project URL и anon/public или publishable key. / Skopiuj Project URL i klucz anon/public lub publishable.\n4. Вставьте их здесь на телевизоре и телефонах. / Wklej je tutaj na telewizorze i telefonach.\n5. В Supabase включите Realtime для проекта. / Włącz Realtime w projekcie.");$("hostMode").onclick=hostCreate;$("playerMode").onclick=()=>view("joinScreen");$("joinBack").onclick=()=>view("setup");$("joinBtn").onclick=joinRoom;$("startGame").onclick=startGame;$("cancelHost").onclick=()=>{if(channel)client.removeChannel(channel);channel=null;view("setup")};$("hostRevealBtn").onclick=revealVotes;$("hostNext").onclick=nextQuestion;$("revealNext").onclick=nextQuestion;$("playAgain").onclick=()=>{if(channel)client.removeChannel(channel);channel=null;role=null;view("setup")};
-configLoad();
+$("hostMode").onclick=hostCreate;$("playerMode").onclick=()=>view("joinScreen");$("joinBack").onclick=()=>view("setup");$("joinBtn").onclick=joinRoom;$("startGame").onclick=startGame;$("cancelHost").onclick=()=>{if(channel)client.removeChannel(channel);channel=null;view("setup")};$("hostRevealBtn").onclick=revealVotes;$("hostNext").onclick=nextQuestion;$("revealNext").onclick=nextQuestion;$("playAgain").onclick=()=>{if(channel)client.removeChannel(channel);channel=null;role=null;view("setup")};
 </script></body></html>
