@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b19">
+<title>Кто скорее всего? / Kto prędzej?</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090a18;--panel:#171a31;--panel2:#202541;--pink:#ff4eaa;--cyan:#56e4e6;--gold:#ffd36d;--muted:#aeb5ce;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 8%,#49214f 0,transparent 33%),radial-gradient(ellipse at 92% 85%,#0d4650 0,transparent 35%),var(--bg);color:#fff;font-family:Inter,Arial,sans-serif;padding:16px}
+button,input,select{font:inherit}button{border:0;border-radius:15px;padding:14px 20px;color:#fff;font-weight:800;background:linear-gradient(100deg,var(--pink),#9c5bff);cursor:pointer;box-shadow:0 8px 25px #ff4eaa2b;transition:.18s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.secondary{background:#ffffff12;border:1px solid var(--line);box-shadow:none}.danger{background:#48203c;border:1px solid #ff6a9c66;box-shadow:none}
+.app{width:min(1120px,100%);margin:0 auto;min-height:calc(100vh - 32px);border:1px solid var(--line);border-radius:28px;background:#0d1023ed;overflow:hidden;box-shadow:0 25px 90px #0009;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 26px;border-bottom:1px solid var(--line);gap:12px}
+.brand{font-weight:1000;letter-spacing:2px;color:var(--cyan);font-size:13px}.topright{font-size:12px;color:var(--muted)}
+main{flex:1;padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.eyebrow{font-size:12px;letter-spacing:3px;color:var(--pink);font-weight:900;margin-bottom:14px}
+h1{font-size:clamp(36px,6vw,68px);line-height:1;margin:0 0 16px;font-weight:1000;letter-spacing:-1.5px}
+h1 span{display:block;color:var(--cyan);font-size:.46em;letter-spacing:0;margin-top:12px}
+.sub{color:var(--muted);font-size:clamp(14px,2vw,18px);line-height:1.55;max-width:760px;margin:0 auto 25px}
+.panel{width:min(760px,100%);background:linear-gradient(145deg,#202541,#14182d);border:1px solid var(--line);border-radius:22px;padding:22px;text-align:left}
+label{display:block;color:var(--muted);font-size:13px;font-weight:700;margin:0 0 7px}
+input,select{width:100%;padding:14px 15px;border-radius:12px;border:1px solid #ffffff2c;background:#0c1021;color:#fff;outline:none;margin-bottom:14px}
+input:focus,select:focus{border-color:var(--cyan)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}
+.modegrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(760px,100%);margin-top:10px}
+.mode{padding:24px 18px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(145deg,#222844,#14182d);cursor:pointer}
+.mode strong{display:block;font-size:21px;margin-bottom:7px}.mode span{color:var(--muted);font-size:13px}
+.playergrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin:16px 0}
+.pill{border:1px solid var(--line);border-radius:14px;padding:13px;background:#ffffff0b;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800}
+.online{color:#71f3bc;font-size:12px}.offline{color:#9aa3bf;font-size:12px}
+.code{font-size:clamp(38px,8vw,72px);font-weight:1000;letter-spacing:10px;color:var(--gold);text-shadow:0 0 30px #ffd36d44;margin:8px 0 12px}
+.question{font-size:clamp(27px,4.7vw,52px);font-weight:950;line-height:1.15;max-width:900px;margin:8px auto 24px}
+.qnum{color:var(--cyan);font-weight:900;letter-spacing:2px;margin-bottom:12px}
+.votes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(850px,100%);margin:14px 0}
+.vote{min-height:76px;background:linear-gradient(145deg,#222844,#151a30);border:1px solid var(--line);border-radius:16px;padding:14px 8px;box-shadow:none}
+.vote.selected{border:2px solid var(--pink);background:#64244f;box-shadow:0 0 25px #ff4eaa33}
+.reaction{font-size:clamp(50px,9vw,88px);margin:10px 0;filter:drop-shadow(0 10px 15px #0008)}
+.resultlist{width:min(760px,100%);display:grid;gap:9px;margin:12px 0}
+.resultrow{display:grid;grid-template-columns:1fr 2fr 48px;align-items:center;gap:10px;text-align:left;background:#ffffff0b;padding:10px 13px;border-radius:12px}
+.track{height:12px;border-radius:99px;background:#ffffff14;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));border-radius:99px}
+.awards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:min(900px,100%);margin:20px 0}
+.award{background:linear-gradient(145deg,#262a48,#161a30);border:1px solid #ffd36d55;border-radius:18px;padding:18px;text-align:left}
+.award .medal{font-size:30px}.award strong{display:block;color:var(--gold);font-size:18px;margin:7px 0}.award small{color:var(--muted)}
+footer{padding:15px 20px;text-align:center;color:#818aa9;font-size:11px;border-top:1px solid var(--line)}
+.status{font-size:13px;color:var(--muted);margin:10px 0}.status.good{color:#75edbb}.status.bad{color:#ff91ad}
+.qcard{width:min(900px,100%);border-radius:24px;background:linear-gradient(145deg,#202541,#14182d);border:1px solid var(--line);padding:clamp(18px,3vw,30px)}
+.memeline{font-size:14px;color:var(--gold);font-weight:800;margin-top:10px}
+@media(max-width:650px){body{padding:7px}.app{min-height:calc(100vh - 14px);border-radius:20px}header{padding:15px}.modegrid,.grid2{grid-template-columns:1fr}.playergrid,.votes{grid-template-columns:repeat(2,1fr)}.awards{grid-template-columns:1fr}.resultrow{grid-template-columns:1fr 1.3fr 35px}.panel{padding:17px}}
+</style></head>
+<body><div class="app">
+<header><div class="brand">НОВОГОДНЯЯ ИГРОТЕКА / NOWOROCZNA STREFA GIER</div><div class="topright">6 ИГРОКОВ / 6 GRACZY</div></header>
+<main id="setup">
+ <div class="eyebrow">СЕМЕЙНАЯ БИТВА / RODZINNA BITWA</div>
+ <h1>КТО СКОРЕЕ ВСЕГО?<span>KTO PRĘDZEJ?</span></h1>
+ <p class="sub">30 вопросов, шесть телефонов, один общий экран и много поводов сказать: «Это точно ты!» / 30 pytań, sześć telefonów, jeden wspólny ekran i mnóstwo powodów, by powiedzieć: „To na pewno ty!”</p>
+ <div class="panel">
+  <div class="eyebrow">ОДИН РАЗ НАСТРОЙТЕ СВЯЗЬ / SKONFIGURUJ POŁĄCZENIE</div>
+  <div class="grid2"><div><label>Адрес проекта Supabase / Adres projektu Supabase</label><input id="sburl" placeholder="https://....supabase.co"></div><div><label>Публичный ключ / Klucz publiczny</label><input id="sbkey" placeholder="sb_publishable_... или anon key"></div></div>
+  <div class="small">Эти два значения нужно взять в настройках вашего проекта Supabase и ввести на телевизоре и на каждом телефоне. Они не являются паролем администратора. / Te dwie wartości znajdziesz w ustawieniach projektu Supabase. Wpisz je na telewizorze i każdym telefonie. To nie jest hasło administratora.</div>
+  <div class="actions"><button id="saveConfig">Сохранить настройки / Zapisz ustawienia</button><button class="secondary" id="help">Как настроить? / Jak skonfigurować?</button></div>
+  <div id="configStatus" class="status"></div>
+ </div>
+ <div class="modegrid">
+  <div class="mode" id="hostMode"><strong>📺 Экран ведущего / Ekran prowadzącego</strong><span>Создать комнату и показывать игру на телевизоре / Utwórz pokój i wyświetlaj grę na telewizorze</span></div>
+  <div class="mode" id="playerMode"><strong>📱 Играть с телефона / Graj na telefonie</strong><span>Подключиться к комнате и голосовать / Dołącz do pokoju i głosuj</span></div>
+ </div>
+ <p class="small" style="margin-top:20px">Имена игроков: Даша, Лёша, Дарина, Лариса, Толик и Павел. / Gracze: Dasha, Lesha, Darina, Larisa, Tolik i Paweł.</p>
+</main>
+
+<main id="hostLobby" class="hidden">
+ <div class="eyebrow">КОМНАТА СОЗДАНА / POKÓJ UTWORZONY</div><h1>ПОДКЛЮЧАЙТЕСЬ!<span>DOŁĄCZAJCIE!</span></h1>
+ <div class="code" id="roomCode">------</div><p class="sub">Введите этот код на телефонах всех шести игроков. / Wpisz ten kod na telefonach wszystkich sześciu graczy.</p>
+ <div class="panel"><div style="font-weight:900;margin-bottom:8px">ИГРОКИ В КОМНАТЕ / GRACZE W POKOJU <span id="playerCount">0/6</span></div><div class="playergrid" id="lobbyPlayers"></div><div id="lobbyStatus" class="status">Ожидаем подключения… / Czekamy na dołączenie…</div><div class="actions"><button id="startGame" disabled>Начать игру / Rozpocznij grę</button><button class="secondary" id="cancelHost">Назад / Wróć</button></div></div>
+</main>
+
+<main id="joinScreen" class="hidden">
+ <div class="eyebrow">ТВОЙ ТЕЛЕФОН — ТВОЙ ГОЛОС / TWÓJ TELEFON — TWÓJ GŁOS</div><h1>ПРИСОЕДИНЯЙСЯ<span>DOŁĄCZ DO GRY</span></h1>
+ <div class="panel"><label>Код комнаты / Kod pokoju</label><input id="joinCode" maxlength="6" placeholder="Например, A7K2Q9"><label>Выбери своё имя / Wybierz swoje imię</label><select id="joinName"><option value="">Выбери себя / Wybierz siebie</option><option>Даша / Dasha</option><option>Лёша / Lesha</option><option>Дарина / Darina</option><option>Лариса / Larisa</option><option>Толик / Tolik</option><option>Павел / Paweł</option></select><div class="actions"><button id="joinBtn">Подключиться / Dołącz</button><button class="secondary" id="joinBack">Назад / Wróć</button></div><div id="joinStatus" class="status"></div></div>
+</main>
+
+<main id="playerWait" class="hidden">
+ <div class="reaction">🪩</div><h1>ТЫ В ИГРЕ!<span>JESTEŚ W GRZE!</span></h1><p class="sub" id="waitText">Ждём, пока ведущий начнёт игру. / Czekamy, aż prowadzący rozpocznie grę.</p><div class="status good">Подключение активно / Połączenie aktywne</div>
+</main>
+
+<main id="hostGame" class="hidden">
+ <div class="qcard"><div class="qnum" id="hostQnum">ВОПРОС 1 ИЗ 30 / PYTANIE 1 Z 30</div><div class="question" id="hostQuestion"></div><div class="reaction" id="hostReaction">🤔</div><div class="memeline" id="hostMeme">Ну-ка, признавайтесь! / No przyznajcie się!</div><div class="status" id="hostVoteStatus">Проголосовало: 0 из 6 / Głosowało: 0 z 6</div><div class="actions"><button id="hostRevealBtn" class="secondary">Показать голоса / Pokaż głosy</button><button id="hostNext" class="hidden">Следующий вопрос / Następne pytanie</button></div></div>
+</main>
+
+<main id="playerGame" class="hidden">
+ <div class="eyebrow" id="playerProgress">ВОПРОС 1 ИЗ 30 / PYTANIE 1 Z 30</div><div class="question" id="playerQuestion"></div><p class="sub">Выбери одного человека. Голос можно изменить, пока результаты не открыты. / Wybierz jedną osobę. Możesz zmienić głos, zanim wyniki zostaną pokazane.</p><div class="votes" id="voteButtons"></div><div id="playerVoteStatus" class="status">Выбери, за кого голосуешь / Wybierz, na kogo głosujesz</div>
+</main>
+
+<main id="playerReveal" class="hidden">
+ <div class="eyebrow">ГОЛОСА ОТКРЫТЫ / GŁOSY ODKRYTE</div><div class="reaction" id="playerRevealEmoji">😂</div><h1 id="playerRevealTitle">ВОТ ЭТО ПОВОРОТ!<span>ALE ZWROT AKCJI!</span></h1><div class="resultlist" id="playerResults"></div><p class="sub">Ждём следующий вопрос на общем экране. / Czekamy na kolejne pytanie na wspólnym ekranie.</p>
+</main>
+
+<main id="hostReveal" class="hidden">
+ <div class="eyebrow">ГОЛОСА ОТКРЫТЫ / GŁOSY ODKRYTE</div><div class="reaction" id="revealEmoji">😂</div><h1>ВОТ ЭТО ПОВОРОТ!<span>ALE ZWROT AKCJI!</span></h1><div class="memeline" id="revealMeme">Семья всё видит! / Rodzina wszystko widzi!</div><div class="resultlist" id="hostResults"></div><div class="actions"><button id="revealNext">Следующий вопрос / Następne pytanie</button></div>
+</main>
+
+<main id="awardsScreen" class="hidden">
+ <div class="eyebrow">ЦЕРЕМОНИЯ НАГРАЖДЕНИЯ / CEREMONIA NAGRÓD</div><h1>ЗВЁЗДЫ ВЕЧЕРА<span>GWIAZDY WIECZORU</span></h1><p class="sub">Шесть человек. Шесть титулов. И ни одного невиновного. / Sześć osób. Sześć tytułów. I ani jednej niewinnej osoby.</p><div class="awards" id="awards"></div><div class="actions"><button id="playAgain">Сыграть ещё раз / Zagraj ponownie</button></div>
+</main>
+
+<footer>Играйте дружно. Или хотя бы голосуйте честно. / Grajcie zgodnie. A przynajmniej głosujcie szczerze.</footer>
+</div>
+<script>
+const NAMES=["Даша / Dasha","Лёша / Lesha","Дарина / Darina","Лариса / Larisa","Толик / Tolik","Павел / Paweł"];
+const QUESTIONS=[
+"Кто скорее всего заблудится даже с включённой навигацией? / Kto najprędzej zgubi się nawet z włączoną nawigacją?",
+"Кто скорее всего скажет «я уже выхожу», хотя ещё даже не оделся? / Kto najprędzej powie „już wychodzę”, choć nawet się jeszcze nie ubrał?",
+"Кто скорее всего купит ненужную вещь просто потому, что была скидка? / Kto najprędzej kupi niepotrzebną rzecz tylko dlatego, że była promocja?",
+"Кто скорее всего уснёт во время фильма, который сам предложил посмотреть? / Kto najprędzej zaśnie podczas filmu, który sam zaproponował?",
+"Кто скорее всего начнёт танцевать первым, когда заиграет музыка? / Kto najprędzej zacznie tańczyć, gdy tylko poleci muzyka?",
+"Кто скорее всего съест последний кусочек и сделает вид, что ничего не знает? / Kto najprędzej zje ostatni kawałek i będzie udawać, że nic nie wie?",
+"Кто скорее всего соберёт чемодан за 10 минут до выезда? / Kto najprędzej spakuje walizkę 10 minut przed wyjazdem?",
+"Кто скорее всего заведёт разговор с совершенно незнакомым человеком? / Kto najprędzej zacznie rozmowę z zupełnie obcą osobą?",
+"Кто скорее всего будет фотографировать еду до того, как её попробовать? / Kto najprędzej zrobi zdjęcie jedzeniu, zanim go spróbuje?",
+"Кто скорее всего забудет, зачем зашёл в комнату? / Kto najprędzej zapomni, po co wszedł do pokoju?",
+"Кто скорее всего начнёт генеральную уборку вместо того, чтобы просто убрать одну вещь? / Kto najprędzej zacznie wielkie sprzątanie zamiast odłożyć jedną rzecz?",
+"Кто скорее всего выиграет спор, даже если изначально был не прав? / Kto najprędzej wygra kłótnię, nawet jeśli od początku nie miał racji?",
+"Кто скорее всего закажет одно и то же блюдо в любом ресторане? / Kto najprędzej zamówi to samo danie w każdej restauracji?",
+"Кто скорее всего отправит голосовое сообщение на пять минут вместо одного предложения? / Kto najprędzej wyśle pięciominutową wiadomość głosową zamiast jednego zdania?",
+"Кто скорее всего начнёт смеяться в самый неподходящий момент? / Kto najprędzej zacznie się śmiać w najmniej odpowiednim momencie?",
+"Кто скорее всего потеряет телефон, пока держит его в руке? / Kto najprędzej zgubi telefon, trzymając go w ręce?",
+"Кто скорее всего решит: «А давайте прямо сейчас куда-нибудь поедем!»? / Kto najprędzej rzuci: „A może pojedziemy gdzieś już teraz!”?",
+"Кто скорее всего будет петь громче всех, даже не зная слов? / Kto najprędzej będzie śpiewać najgłośniej, nawet nie znając słów?",
+"Кто скорее всего принесёт домой ещё одно растение, кружку или какую-нибудь безделушку? / Kto najprędzej przyniesie do domu kolejną roślinę, kubek albo drobiazg?",
+"Кто скорее всего начнёт рассказывать историю и забудет, чем она закончилась? / Kto najprędzej zacznie opowiadać historię i zapomni, jak się skończyła?",
+"Кто скорее всего первым пойдёт за добавкой? / Kto najprędzej jako pierwszy pójdzie po dokładkę?",
+"Кто скорее всего будет готовиться к отпуску дольше, чем длится сам отпуск? / Kto najprędzej będzie przygotowywać się do urlopu dłużej, niż sam urlop trwa?",
+"Кто скорее всего случайно поставит лайк на очень старую фотографию? / Kto najprędzej przypadkiem polubi bardzo stare zdjęcie?",
+"Кто скорее всего станет главным экспертом по теме после просмотра одного видео? / Kto najprędzej zostanie ekspertem w danej dziedzinie po obejrzeniu jednego filmiku?",
+"Кто скорее всего начнёт собирать всех на общую фотографию? / Kto najprędzej zacznie ustawiać wszystkich do wspólnego zdjęcia?",
+"Кто скорее всего будет торговаться даже там, где цена фиксированная? / Kto najprędzej będzie się targować nawet tam, gdzie cena jest stała?",
+"Кто скорее всего первым предложит настольную игру, а потом будет спорить о правилах? / Kto najprędzej zaproponuje grę planszową, a potem będzie się spierać o zasady?",
+"Кто скорее всего случайно расскажет секрет, который обещал хранить? / Kto najprędzej przypadkiem zdradzi sekret, który obiecał zachować?",
+"Кто скорее всего превратит обычный поход в магазин в приключение на полдня? / Kto najprędzej zamieni zwykłe wyjście do sklepu w półdniową przygodę?",
+"Кто скорее всего скажет «последний кусочек» и возьмёт ещё три? / Kto najprędzej powie „to już ostatni kawałek” i weźmie jeszcze trzy?"
+];
+const AWARDS=[
+["🤪","Главный генератор хаоса / Główny generator chaosu","Там, где ты — там точно что-то происходит. / Gdzie jesteś ty, tam zawsze coś się dzieje."],
+["🥳","Душа компании / Dusza towarzystwa","Без тебя вечеринка была бы не такой громкой. / Bez ciebie impreza byłaby znacznie spokojniejsza."],
+["🚀","Человек-авантюра / Człowiek-przygoda","План? Какой план? Поехали! / Plan? Jaki plan? Ruszamy!"],
+["🎭","Мастер неожиданных поворотов / Mistrz niespodziewanych zwrotów","От тебя никто не знает, чего ожидать. / Po tobie nikt nie wie, czego się spodziewać."],
+["🕵️","Тихий агент влияния / Cichy agent wpływu","Ты не шумный, но все почему-то выбирают тебя. / Nie robisz hałasu, ale wszyscy jakoś wybierają właśnie ciebie."],
+["🦄","Главная загадка вечера / Największa zagadka wieczoru","Тебя невозможно предсказать. И в этом твоя сила. / Nie da się ciebie przewidzieć. I to jest twoja siła."]
+];
+const MEMES=[
+["😂","Семья всё видит! / Rodzina wszystko widzi!"],
+["😳","Никто не ожидал такого! / Nikt się tego nie spodziewał!"],
+["🔥","Попадание прямо в точку! / Prosto w punkt!"],
+["🤡","Ну, тут всё понятно… / No cóż, wszystko jasne…"],
+["👀","Мы запомним этот выбор. / Zapamiętamy ten wybór."],
+["💀","Это уже семейная история. / To już rodzinna historia."]
+];
+let cfg=null, client=null, channel=null, role=null, room="", myId=localStorage.getItem("partyPlayerId")||crypto.randomUUID(), myName="", hostState=null, myVote=null, currentView="setup";
+localStorage.setItem("partyPlayerId",myId);
+const $=id=>document.getElementById(id);
+function view(id){["setup","hostLobby","joinScreen","playerWait","hostGame","playerGame","playerReveal","hostReveal","awardsScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));currentView=id;}
+function configLoad(){const c=JSON.parse(localStorage.getItem("partySupabase")||"null");if(c){$("sburl").value=c.url||"";$("sbkey").value=c.key||""}}
+function saveConfig(){const url=$("sburl").value.trim(),key=$("sbkey").value.trim();if(!url.startsWith("https://")||!key){$("configStatus").textContent="Проверьте адрес и ключ. / Sprawdź adres i klucz.";return false}cfg={url,key};localStorage.setItem("partySupabase",JSON.stringify(cfg));$("configStatus").textContent="Настройки сохранены на этом устройстве. / Ustawienia zapisane na tym urządzeniu.";return true}
+function ensureClient(){if(!cfg){cfg=JSON.parse(localStorage.getItem("partySupabase")||"null")}if(!cfg)throw Error("Сначала введите настройки Supabase. / Najpierw wpisz ustawienia Supabase.");if(!window.supabase)throw Error("Не удалось загрузить библиотеку подключения. Проверьте интернет. / Nie udało się załadować biblioteki. Sprawdź internet.");if(!client)client=window.supabase.createClient(cfg.url,cfg.key,{realtime:{params:{eventsPerSecond:10}}});return client}
+function randomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function send(event,payload){if(channel)channel.send({type:"broadcast",event,payload})}
+function drawLobby(){const ps=hostState?.players||[];$("playerCount").textContent=ps.length+"/6";$("lobbyPlayers").innerHTML=NAMES.map(n=>{const p=ps.find(x=>x.name===n);return `<div class="pill">${n}<span class="${p?'online':'offline'}">${p?'● В сети':'○ Ждём'}</span></div>`}).join("");$("startGame").disabled=ps.length!==6;$("lobbyStatus").textContent=ps.length===6?"Все на месте! Можно начинать. / Wszyscy są! Można zaczynać.":"Подключилось "+ps.length+" из 6. / Dołączyło "+ps.length+" z 6."}
+async function hostCreate(){try{ensureClient();role="host";room=randomCode();hostState={phase:"lobby",room,players:[],q:0,votes:{},totals:Object.fromEntries(NAMES.map(n=>[n,0]))};channel=client.channel("party-room-"+room,{config:{broadcast:{self:false}}});channel.on("broadcast",{event:"join"},({payload})=>{if(!payload?.id||!NAMES.includes(payload.name))return;const existing=hostState.players.find(p=>p.name===payload.name&&p.id!==payload.id);if(existing){send("reject",{id:payload.id,message:"Это имя уже выбрали. / To imię jest już zajęte."});return}if(!hostState.players.some(p=>p.id===payload.id)){hostState.players.push({id:payload.id,name:payload.name});}drawLobby();send("state",hostState)}).on("broadcast",{event:"vote"},({payload})=>{if(hostState.phase!=="question"||!payload?.id||!NAMES.includes(payload.target))return;if(!hostState.players.some(p=>p.id===payload.id))return;hostState.votes[payload.id]=payload.target;const count=Object.keys(hostState.votes).length;send("state",hostState);$("hostVoteStatus").textContent="Проголосовало: "+count+" из 6 / Głosowało: "+count+" z 6";if(count===6)revealVotes()}).subscribe(status=>{if(status==="SUBSCRIBED"){hostState.room=room;send("state",hostState);$("roomCode").textContent=room;drawLobby();view("hostLobby")}})}catch(e){alert(e.message)}}
+function broadcastState(){send("state",hostState)}
+function startGame(){hostState.phase="question";hostState.q=0;hostState.votes={};broadcastState();renderHostQuestion();view("hostGame")}
+function renderHostQuestion(){const q=hostState.q;$("hostQnum").textContent="ВОПРОС "+(q+1)+" ИЗ 30 / PYTANIE "+(q+1)+" Z 30";$("hostQuestion").textContent=QUESTIONS[q];$("hostReaction").textContent="🤔";$("hostMeme").textContent="Ну-ка, признавайтесь! / No przyznajcie się!";$("hostVoteStatus").textContent="Проголосовало: 0 из 6 / Głosowało: 0 z 6";$("hostReveal").classList.remove("hidden");$("hostNext").classList.add("hidden")}
+function resultsHTML(votes){const counts=Object.fromEntries(NAMES.map(n=>[n,0]));Object.values(votes||{}).forEach(n=>{if(counts[n]!==undefined)counts[n]++});const max=Math.max(1,...Object.values(counts));return NAMES.map(n=>`<div class="resultrow"><strong>${n}</strong><div class="track"><div class="fill" style="width:${counts[n]/max*100}%"></div></div><b>${counts[n]}</b></div>`).join("")}
+function revealVotes(){if(hostState.phase!=="question")return;hostState.phase="reveal";Object.values(hostState.votes).forEach(n=>hostState.totals[n]=(hostState.totals[n]||0)+1);broadcastState();const vals=Object.values(hostState.votes);const max=Math.max(...NAMES.map(n=>vals.filter(v=>v===n).length));const meme=max>=4?MEMES[2]:max===1?MEMES[4]:MEMES[Math.floor(Math.random()*MEMES.length)];$("revealEmoji").textContent=meme[0];$("revealMeme").textContent=meme[1];$("hostResults").innerHTML=resultsHTML(hostState.votes);$("hostReveal").classList.add("hidden");view("hostReveal")}
+function nextQuestion(){if(hostState.q===29){hostState.phase="done";broadcastState();showAwards();return}hostState.q++;hostState.votes={};hostState.phase="question";broadcastState();renderHostQuestion();view("hostGame")}
+function showAwards(){const sorted=[...NAMES].sort((a,b)=>(hostState.totals[b]||0)-(hostState.totals[a]||0)||NAMES.indexOf(a)-NAMES.indexOf(b));$("awards").innerHTML=sorted.map((name,i)=>{const a=AWARDS[i];return `<div class="award"><div class="medal">${a[0]}</div><strong>${a[1]}</strong><b>${name}</b><br><small>${a[2]}</small><br><small>Голоса: ${hostState.totals[name]||0} / Głosy: ${hostState.totals[name]||0}</small></div>`}).join("");view("awardsScreen");broadcastState()}
+async function joinRoom(){try{ensureClient();room=$("joinCode").value.trim().toUpperCase();myName=$("joinName").value;if(room.length!==6||!myName){$("joinStatus").textContent="Введите код и выберите имя. / Wpisz kod i wybierz imię.";return}role="player";channel=client.channel("party-room-"+room,{config:{broadcast:{self:false}}});channel.on("broadcast",{event:"state"},({payload})=>{if(payload?.room===room)onState(payload)}).on("broadcast",{event:"reject"},({payload})=>{if(payload?.id===myId)$("joinStatus").textContent=payload.message}).subscribe(status=>{if(status==="SUBSCRIBED"){send("join",{id:myId,name:myName});$("waitText").textContent="Ты подключился как "+myName+". Ждём остальных и ведущего. / Dołączono jako "+myName+". Czekamy na pozostałych i prowadzącego.";view("playerWait");setTimeout(()=>send("join",{id:myId,name:myName}),900)}})}catch(e){$("joinStatus").textContent=e.message}}
+function onState(s){hostState=s;if(role!=="player")return;if(s.phase==="lobby"){view("playerWait");return}if(s.phase==="question"){if(currentView!=="playerGame"||window._lastQ!==s.q){myVote=null;window._lastQ=s.q;renderPlayerQuestion(s.q)}view("playerGame")}else if(s.phase==="reveal"){renderPlayerReveal(s);view("playerReveal")}else if(s.phase==="done"){ $("playerRevealTitle").innerHTML="ИГРА ОКОНЧЕНА!<span>KONIEC GRY!</span>";$("playerResults").innerHTML="";view("playerReveal")}}
+function renderPlayerQuestion(q){$("playerProgress").textContent="ВОПРОС "+(q+1)+" ИЗ 30 / PYTANIE "+(q+1)+" Z 30";$("playerQuestion").textContent=QUESTIONS[q];$("voteButtons").innerHTML=NAMES.map(n=>`<button class="vote" data-name="${n}">${n}</button>`).join("");document.querySelectorAll(".vote").forEach(b=>b.onclick=()=>{myVote=b.dataset.name;document.querySelectorAll(".vote").forEach(x=>x.classList.toggle("selected",x.dataset.name===myVote));send("vote",{id:myId,name:myName,target:myVote});$("playerVoteStatus").textContent="Голос принят: "+myVote+" / Głos przyjęty: "+myVote})}
+function renderPlayerReveal(s){const meme=MEMES[Math.floor(Math.random()*MEMES.length)];$("playerRevealEmoji").textContent=meme[0];$("playerResults").innerHTML=resultsHTML(s.votes)}
+$("saveConfig").onclick=()=>saveConfig();$("help").onclick=()=>alert("1. Создайте бесплатный проект на supabase.com. / Utwórz bezpłatny projekt na supabase.com.\n2. Откройте Project Settings → API. / Otwórz Project Settings → API.\n3. Скопируйте Project URL и anon/public или publishable key. / Skopiuj Project URL i klucz anon/public lub publishable.\n4. Вставьте их здесь на телевизоре и телефонах. / Wklej je tutaj na telewizorze i telefonach.\n5. В Supabase включите Realtime для проекта. / Włącz Realtime w projekcie.");$("hostMode").onclick=hostCreate;$("playerMode").onclick=()=>view("joinScreen");$("joinBack").onclick=()=>view("setup");$("joinBtn").onclick=joinRoom;$("startGame").onclick=startGame;$("cancelHost").onclick=()=>{if(channel)client.removeChannel(channel);channel=null;view("setup")};$("hostRevealBtn").onclick=revealVotes;$("hostNext").onclick=nextQuestion;$("revealNext").onclick=nextQuestion;$("playAgain").onclick=()=>{if(channel)client.removeChannel(channel);channel=null;role=null;view("setup")};
+configLoad();
+</script></body></html>
